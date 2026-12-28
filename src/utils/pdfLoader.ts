@@ -131,11 +131,35 @@ export function guessHallMetaFromFilename(filename: string): {
   return { hallGroup: '東1-3', halls: ['東1', '東2', '東3'] };
 }
 
+/**
+ * ファイル名から C109 公式プリセット配置図に該当するかを判定する
+ */
+export function matchC109PresetFromFilename(
+  filename: string
+): C109PresetPdfMeta | undefined {
+  const lower = filename.toLowerCase();
+  if (lower.includes('e123') || filename.includes('東1')) {
+    return C109_PRESET_PDFS.find((p) => p.presetId === 'c109_e123');
+  }
+  if (lower.includes('e7') || filename.includes('東7')) {
+    return C109_PRESET_PDFS.find((p) => p.presetId === 'c109_e7');
+  }
+  if (lower.includes('w12') || filename.includes('西')) {
+    return C109_PRESET_PDFS.find((p) => p.presetId === 'c109_w12');
+  }
+  if (lower.includes('s12') || filename.includes('南')) {
+    return C109_PRESET_PDFS.find((p) => p.presetId === 'c109_s12');
+  }
+  return undefined;
+}
+
 export async function importPdfFileToMapAssets(
   file: File,
   existingOrderBase = 10,
   onProgress?: (current: number, total: number) => void
 ): Promise<MapAsset[]> {
+  const matchedPreset = matchC109PresetFromFilename(file.name);
+
   // 画像ファイル（PNG / JPG / WebP 等）が選択された場合もそのまま高解像度マップとして取り込む
   if (file.type.startsWith('image/') || /\.(png|jpe?g|webp|gif)$/i.test(file.name)) {
     const bitmapUrl = URL.createObjectURL(file);
@@ -160,18 +184,23 @@ export async function importPdfFileToMapAssets(
       ctx.drawImage(img, 0, 0, w, h);
 
       const baseName = file.name.replace(/\.[^.]+$/, '');
-      const meta = guessHallMetaFromFilename(file.name);
+      const meta = matchedPreset
+        ? { hallGroup: matchedPreset.hallGroup, halls: matchedPreset.halls }
+        : guessHallMetaFromFilename(file.name);
       const now = Date.now();
       return [
         {
-          id: `map_img_${now}`,
-          name: `${baseName} (${meta.hallGroup})`,
+          id: matchedPreset ? `map_${matchedPreset.presetId}_p1` : `map_img_${now}`,
+          name: matchedPreset
+            ? `C109 ${matchedPreset.hallGroup}ホール (公式PDF)`
+            : `${baseName} (${meta.hallGroup})`,
           hallGroup: meta.hallGroup,
           halls: meta.halls,
           imageDataUrl: canvas.toDataURL('image/jpeg', 0.9),
           width: w,
           height: h,
           sourceType: 'image',
+          presetId: matchedPreset?.presetId,
           order: existingOrderBase,
           createdAt: now,
         },
@@ -184,13 +213,20 @@ export async function importPdfFileToMapAssets(
   const buffer = await file.arrayBuffer();
   const pages = await renderPdfToImages(buffer, { onProgress });
   const baseName = file.name.replace(/\.pdf$/i, '');
-  const meta = guessHallMetaFromFilename(file.name);
+  const meta = matchedPreset
+    ? { hallGroup: matchedPreset.hallGroup, halls: matchedPreset.halls }
+    : guessHallMetaFromFilename(file.name);
   const now = Date.now();
 
   return pages.map((pg, idx) => ({
-    id: `map_pdf_${now}_${pg.pageNumber}`,
-    name:
-      pages.length > 1
+    id: matchedPreset
+      ? `map_${matchedPreset.presetId}_p${pg.pageNumber}`
+      : `map_pdf_${now}_${pg.pageNumber}`,
+    name: matchedPreset
+      ? pages.length > 1
+        ? `${matchedPreset.label} (P.${pg.pageNumber})`
+        : `C109 ${matchedPreset.hallGroup}ホール (公式PDF)`
+      : pages.length > 1
         ? `${baseName} (P.${pg.pageNumber})`
         : `${baseName} (${meta.hallGroup})`,
     hallGroup: meta.hallGroup,
@@ -199,6 +235,7 @@ export async function importPdfFileToMapAssets(
     width: pg.width,
     height: pg.height,
     sourceType: 'pdf',
+    presetId: matchedPreset?.presetId,
     order: existingOrderBase + idx,
     createdAt: now + idx,
   }));
