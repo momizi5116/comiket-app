@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="96" fill="#0f172a"/>
+  <rect x="64" y="64" width="384" height="384" rx="32" fill="#1e293b" stroke="#38bdf8" stroke-width="16"/>
+  <!-- 島のグリッド表現 -->
+  <rect x="112" y="112" width="112" height="124" rx="10" fill="#334155" stroke="#94a3b8" stroke-width="8"/>
+  <rect x="112" y="276" width="112" height="124" rx="10" fill="#334155" stroke="#94a3b8" stroke-width="8"/>
+  <rect x="288" y="112" width="112" height="124" rx="10" fill="#334155" stroke="#94a3b8" stroke-width="8"/>
+  <rect x="288" y="276" width="112" height="124" rx="10" fill="#334155" stroke="#94a3b8" stroke-width="8"/>
+  <!-- 席マス直塗りハイライト (S優先=赤, 購入済=緑, A優先=青) -->
+  <rect x="168" y="148" width="52" height="44" fill="#ef4444" fill-opacity="0.85" stroke="#fecaca" stroke-width="6"/>
+  <rect x="292" y="312" width="52" height="44" fill="#22c55e" fill-opacity="0.85" stroke="#bbf7d0" stroke-width="6"/>
+  <rect x="292" y="116" width="52" height="44" fill="#3b82f6" fill-opacity="0.85" stroke="#bfdbfe" stroke-width="6"/>
+  <!-- ルート破線 -->
+  <path d="M 194 170 L 318 138 L 318 334" fill="none" stroke="#facc15" stroke-width="12" stroke-dasharray="20 14" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="194" cy="170" r="16" fill="#ef4444" stroke="#ffffff" stroke-width="5"/>
+  <circle cx="318" cy="138" r="16" fill="#3b82f6" stroke="#ffffff" stroke-width="5"/>
+  <circle cx="318" cy="334" r="16" fill="#22c55e" stroke="#ffffff" stroke-width="5"/>
+</svg>

@@ -1,0 +1,5 @@
+node_modules/
+dist/
+.sync_data/
+public/preset-maps/
+*.local

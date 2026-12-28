@@ -1,0 +1,135 @@
+{
+  "schemaVersion": "comiket_sync_v1",
+  "exportedAt": 1766470000000,
+  "event": {
+    "name": "C109",
+    "dayCount": 3
+  },
+  "blockDefinitions": [
+    {
+      "id": "blk_e123_a_top",
+      "mapAssetId": "map_sample_e123",
+      "hall": "東1",
+      "block": "ア",
+      "pattern": "wall_horizontal",
+      "x": 0.12,
+      "y": 0.08,
+      "w": 0.76,
+      "h": 0.035,
+      "startNo": 1,
+      "endNo": 36,
+      "reverseOrder": true
+    },
+    {
+      "id": "blk_e123_ku",
+      "mapAssetId": "map_sample_e123",
+      "hall": "東3",
+      "block": "ク",
+      "pattern": "island_u_turn",
+      "x": 0.56,
+      "y": 0.18,
+      "w": 0.065,
+      "h": 0.68,
+      "startNo": 1,
+      "endNo": 60,
+      "splitGapRatio": 0.08,
+      "splitIndex": 15
+    }
+  ],
+  "circles": [
+    {
+      "spaceKey": "1_東3_ク_12_a",
+      "dayIndex": 1,
+      "hall": "東3",
+      "block": "ク",
+      "spaceNo": 12,
+      "spaceSide": "a",
+      "locationType": "island",
+      "circleName": "月光アトリエ",
+      "authorName": "月見里ソラ",
+      "priority": "S",
+      "status": "unvisited",
+      "xUrl": "https://x.com/moonlight_atelier",
+      "pixivUrl": "https://www.pixiv.net/users/100001",
+      "catalogUrl": null,
+      "menuUrls": [
+        "https://x.com/moonlight_atelier/status/1870000000001"
+      ],
+      "memo": "新刊セット会場限定ポストカード付き",
+      "manualRect": null,
+      "updatedAt": 1766470000000,
+      "items": [
+        {
+          "id": "item_1",
+          "title": "C109新刊フルカラーセット",
+          "category": "set",
+          "unitPrice": 1500,
+          "plannedQty": 1,
+          "purchasedQty": 0,
+          "requesterName": null
+        },
+        {
+          "id": "item_2",
+          "title": "アクリルスタンド",
+          "category": "goods",
+          "unitPrice": 1000,
+          "plannedQty": 1,
+          "purchasedQty": 0,
+          "requesterName": "友人A"
+        }
+      ]
+    },
+    {
+      "spaceKey": "1_東1_ア_5_ab",
+      "dayIndex": 1,
+      "hall": "東1",
+      "block": "ア",
+      "spaceNo": 5,
+      "spaceSide": "ab",
+      "locationType": "shutter",
+      "circleName": "蒼穹クロニクル",
+      "authorName": "蒼井ハルカ",
+      "priority": "S",
+      "status": "unvisited",
+      "xUrl": "https://x.com/sokyu_chronicle",
+      "pixivUrl": null,
+      "catalogUrl": null,
+      "menuUrls": [],
+      "memo": "開場直後シャッター列へ直行",
+      "manualRect": null,
+      "updatedAt": 1766470000000,
+      "items": [
+        {
+          "id": "item_3",
+          "title": "総集編イラストブック",
+          "category": "new",
+          "unitPrice": 2000,
+          "plannedQty": 1,
+          "purchasedQty": 0,
+          "requesterName": null
+        }
+      ]
+    }
+  ],
+  "routePlans": [
+    {
+      "id": "route_day1_a",
+      "dayIndex": 1,
+      "name": "A案：東シャッター最優先ルート",
+      "startTimeMinutes": 630,
+      "hallMovePenaltyMin": 10,
+      "isActive": true,
+      "stops": [
+        {
+          "spaceKey": "1_東1_ア_5_ab",
+          "estimatedWaitMin": 30
+        },
+        {
+          "spaceKey": "1_東3_ク_12_a",
+          "estimatedWaitMin": 5
+        }
+      ],
+      "updatedAt": 1766470000000
+    }
+  ]
+}
