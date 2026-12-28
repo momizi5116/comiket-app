@@ -876,11 +876,19 @@ export function parseAnnouncementText(
   const explicitCircle = textPoolForMeta.match(
     /サークル(?:名)?\s*[:：は]\s*[『「【]?([^\s\n』」】、。]{1,30})[』」】]?/u
   );
+  // 「サークルFatalpulseで漫画・絵を描いてる…」のように括弧やコロン無しで続く英数字サークル名にも対応
+  const inlineAsciiCircle = !explicitCircle
+    ? textPoolForMeta.match(
+        /サークル\s*([A-Za-z0-9][A-Za-z0-9_.'&-]{1,26})(?=[でにての、。\s]|$)/u
+      )
+    : null;
   const bracketCircles = Array.from(
     textPoolForMeta.matchAll(/[『「【]([^』」】\n]{2,30})[』」】]/gu)
   );
   if (explicitCircle) {
     circleName = explicitCircle[1].trim();
+  } else if (inlineAsciiCircle) {
+    circleName = inlineAsciiCircle[1].trim();
   } else {
     for (const bm of bracketCircles) {
       const cand = bm[1].trim();

@@ -736,6 +736,23 @@ describe('三日目・ユーザー名・自然文章からの配置推論 & 購�
     expect(kataAfterWord.block).toBe('マ');
     expect(kataAfterWord.spaceNo).toBe(18);
     expect(kataAfterWord.spaceSide).toBe('b');
+
+    // 5. R18・センシティブ属性のプロフィールURL（例: https://x.com/Victim_Girls → vxtwitterフォールバック取得時）
+    const victimGirls = parseAnnouncementText('https://x.com/Victim_Girls', 1, {
+      handle: 'Victim_Girls',
+      authorDisplayName: '朝凪@冬コミ3日目東ア-32ab',
+      authorBio:
+        'サークルFatalpulseで漫画・絵を描いてる朝凪の告知アカウントです。18歳未満は見ちゃダメです。',
+    });
+    expect(victimGirls.spaceDetected).toBe(true);
+    expect(victimGirls.dayIndex).toBe(3);
+    expect(victimGirls.hall).toBe('東1'); // C109 ア-32ab -> 東1シャッター
+    expect(victimGirls.block).toBe('ア');
+    expect(victimGirls.spaceNo).toBe(32);
+    expect(victimGirls.spaceSide).toBe('ab');
+    expect(victimGirls.locationType).toBe('shutter');
+    expect(victimGirls.authorName).toBe('朝凪');
+    expect(victimGirls.circleName).toBe('Fatalpulse');
   });
 
   it('他の人に渡す場所メモ(.txt)で購入品と個数が正しく出力され、値段・金額表記が一切含まれない', () => {
