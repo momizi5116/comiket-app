@@ -2,6 +2,7 @@ import {
   BlockDefinition,
   Circle,
   ComiketSyncPayload,
+  MapAsset,
   MenuImageRecord,
   RoutePlan,
 } from '../types';
@@ -24,6 +25,7 @@ export interface GoogleSyncConfig {
 export interface CloudFullBundle {
   syncPayload: ComiketSyncPayload;
   menuImages: MenuImageRecord[];
+  mapAssets?: MapAsset[];
   spreadsheetRows?: Array<Array<string | number>>;
 }
 
@@ -144,6 +146,26 @@ function mergeMenuImages(
   return Array.from(map.values());
 }
 
+function mergeMapAssets(
+  localMaps: MapAsset[],
+  remoteMaps: MapAsset[] | undefined
+): MapAsset[] {
+  const map = new Map<string, MapAsset>();
+  for (const m of localMaps) {
+    if (m && m.id && m.imageDataUrl) {
+      map.set(m.id, m);
+    }
+  }
+  for (const m of remoteMaps ?? []) {
+    if (!m || !m.id || !m.imageDataUrl) continue;
+    const ex = map.get(m.id);
+    if (!ex || (m.createdAt ?? 0) > (ex.createdAt ?? 0)) {
+      map.set(m.id, m);
+    }
+  }
+  return Array.from(map.values()).sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+}
+
 function compactCustomBlocks(blocks: BlockDefinition[]): BlockDefinition[] {
   return blocks.filter(
     (b) => !b.id.startsWith('c109_') && !b.id.startsWith('blk_sample_')
@@ -242,10 +264,12 @@ async function syncViaGasWebApp(
     blockDefinitions: BlockDefinition[];
     routePlans: RoutePlan[];
     menuImages: MenuImageRecord[];
+    mapAssets: MapAsset[];
   }
 ): Promise<{
   mergeResult: SyncMergeResult;
   mergedImages: MenuImageRecord[];
+  mergedMaps: MapAsset[];
 }> {
   const cleanUrl = gasUrl.trim();
 
@@ -296,6 +320,10 @@ async function syncViaGasWebApp(
     localState.menuImages,
     remoteBundle?.menuImages
   );
+  const mergedMaps = mergeMapAssets(
+    localState.mapAssets,
+    remoteBundle?.mapAssets
+  );
 
   // 3. マージ後の最新データを Google ドライブ & スプレッドシートへ保存 (POST)
   const nextBundle: CloudFullBundle = {
@@ -306,12 +334,13 @@ async function syncViaGasWebApp(
       routePlans: mergeResult.routePlans,
     }),
     menuImages: mergedImages,
+    mapAssets: mergedMaps,
     spreadsheetRows: buildSpreadsheetRows(mergeResult.circles),
   };
 
   await requestGasEndpoint(cleanUrl, 'POST', JSON.stringify(nextBundle));
 
-  return { mergeResult, mergedImages };
+  return { mergeResult, mergedImages, mergedMaps };
 }
 
 // ============================================================================
@@ -411,10 +440,12 @@ async function syncViaGoogleDriveOAuth(
     blockDefinitions: BlockDefinition[];
     routePlans: RoutePlan[];
     menuImages: MenuImageRecord[];
+    mapAssets: MapAsset[];
   }
 ): Promise<{
   mergeResult: SyncMergeResult;
   mergedImages: MenuImageRecord[];
+  mergedMaps: MapAsset[];
 }> {
   const token = await getGoogleDriveAccessToken(clientId);
   const authHeader = { Authorization: `Bearer ${token}` };
@@ -484,6 +515,10 @@ async function syncViaGoogleDriveOAuth(
     localState.menuImages,
     remoteBundle?.menuImages
   );
+  const mergedMaps = mergeMapAssets(
+    localState.mapAssets,
+    remoteBundle?.mapAssets
+  );
 
   // 4. Google Drive へアップロード保存 (新規作成 or 上書きPATCH)
   const nextBundle: CloudFullBundle = {
@@ -494,6 +529,7 @@ async function syncViaGoogleDriveOAuth(
       routePlans: mergeResult.routePlans,
     }),
     menuImages: mergedImages,
+    mapAssets: mergedMaps,
   };
 
   const metadata = existingFile
@@ -526,7 +562,7 @@ async function syncViaGoogleDriveOAuth(
     throw new Error(`Google Drive へのアップロードに失敗しました (${upRes.status})`);
   }
 
-  return { mergeResult, mergedImages };
+  return { mergeResult, mergedImages, mergedMaps };
 }
 
 /**
@@ -540,10 +576,12 @@ export async function executeOneTapGoogleSync(
     blockDefinitions: BlockDefinition[];
     routePlans: RoutePlan[];
     menuImages: MenuImageRecord[];
+    mapAssets: MapAsset[];
   }
 ): Promise<{
   mergeResult: SyncMergeResult;
   mergedImages: MenuImageRecord[];
+  mergedMaps: MapAsset[];
   syncedAt: number;
 }> {
   if (!isGoogleSyncConfigured(config)) {

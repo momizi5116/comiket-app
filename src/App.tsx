@@ -391,11 +391,12 @@ export const App: React.FC = () => {
       }
       setIsGoogleSyncing(true);
       try {
-        const [curCircles, curBlocks, curRoutes, curImgs, curSt] = await Promise.all([
+        const [curCircles, curBlocks, curRoutes, curImgs, curMaps, curSt] = await Promise.all([
           db.circles.toArray(),
           db.blockDefinitions.toArray(),
           db.routePlans.toArray(),
           db.menuImages.toArray(),
+          db.mapAssets.toArray(),
           db.settings.get('singleton'),
         ]);
         const result = await executeOneTapGoogleSync(cfg, {
@@ -407,10 +408,19 @@ export const App: React.FC = () => {
           blockDefinitions: curBlocks,
           routePlans: curRoutes,
           menuImages: curImgs,
+          mapAssets: curMaps,
         });
         await handleApplySyncMerge(result.mergeResult);
+        let needReload = false;
         if (result.mergedImages.length > 0) {
           await db.menuImages.bulkPut(result.mergedImages);
+          needReload = true;
+        }
+        if (result.mergedMaps.length > 0) {
+          await db.mapAssets.bulkPut(result.mergedMaps);
+          needReload = true;
+        }
+        if (needReload) {
           await reloadAllFromDb();
         }
         const nextCfg = { ...cfg, lastSyncedAt: result.syncedAt };
@@ -419,7 +429,7 @@ export const App: React.FC = () => {
         void syncLocalWithHub();
         if (!silent) {
           showToast(
-            `☁️ Googleワンタップ同期完了！（新規${result.mergeResult.summary.addedCirclesCount}件 / 更新${result.mergeResult.summary.updatedCirclesCount}件）`
+            `☁️ Googleワンタップ同期完了！（新規${result.mergeResult.summary.addedCirclesCount}件 / 更新${result.mergeResult.summary.updatedCirclesCount}件 / マップ${result.mergedMaps.length}枚）`
           );
           setGoogleModalOpen(false);
         }
